@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>북항 친수공원 스마트 가이드 | Busan North Port Waterfront Park</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Pretendard & Plus Jakarta Sans 폰트 -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Pretendard', 'sans-serif'],
+          },
+          colors: {
+            abyssal: '#020917',
+            trench: '#06152D',
+            oceanic: '#0B2B5B',
+            aqua: '#38BDF8',
+            glow: '#7DD3FC',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 기본 심해 배경 및 스크롤바 커스텀 */
+    body {
+      background-color: #010610;
+      color: #FFFFFF;
+      font-family: 'Pretendard', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* 앱 메인 컨테이너 (모바일 퍼스트 + 데스크톱 중앙 앱 프레임) */
+    .app-shell {
+      background: radial-gradient(circle at 50% 0%, #0E346E 0%, #061733 38%, #020917 85%);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* 수면 빛줄기(God Rays) 배경 효과 */
+    .god-rays {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 360px;
+      background: 
+        linear-gradient(165deg, rgba(56, 189, 248, 0.16) 0%, transparent 55%),
+        linear-gradient(195deg, rgba(125, 211, 252, 0.12) 10%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 글래스모피즘 패널 & 카드 */
+    .glass-panel {
+      background: rgba(8, 26, 56, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 10px 30px rgba(2, 9, 23, 0.65), inset 0 0 16px rgba(56, 189, 248, 0.08);
+    }
+
+    .glass-card-strong {
+      background: rgba(6, 21, 45, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      box-shadow: 0 -8px 32px rgba(2, 9, 23, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* 디자인 시스템 시그니처: 레이어드 카드 프레임 */
+    .layered-box {
+      position: relative;
+    }
+    .layered-box::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 22px;
+      transform: rotate(-1.5deg);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 생물발광 아쿠아 글로우 버튼 */
+    .btn-aqua-active {
+      background: linear-gradient(135deg, #0284C7 0%, #38BDF8 100%);
+      color: #020917;
+      font-weight: 700;
+      border: 1px solid #BAE6FD;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-aqua-idle {
+      background: rgba(11, 43, 91, 0.45);
+      color: #E2E8F0;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+    .btn-aqua-idle:active {
+      transform: scale(0.97);
+    }
+
+    /* 지도 핀 애니메이션 */
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* 가로 스크롤 숨김 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 탭 전환 애니메이션 */
+    .tab-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="flex justify-center">
+
+  <!-- 앱 전체 래퍼 (모바일 화면 꽉 차게, 데스크톱에서는 깔끔한 모바일 앱 폭 유지) -->
+  <div class="app-shell w-full max-w-[520px] shadow-2xl border-x border-sky-900/30 flex flex-col pb-24">
+    <div class="god-rays"></div>
+
+    <!-- 상단 헤더 (메타 정보 & 타이틀) -->
+    <header class="relative z-10 px-5 pt-5 pb-3">
+      <div class="flex items-center justify-between text-[11px] tracking-widest text-sky-300/80 uppercase mb-2 font-display">
+        <span>BUSAN NORTH PORT</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 font-semibold">SMART GUIDE</span>
+      </div>
+      
+      <div class="flex items-end justify-between gap-2">
+        <div>
+          <h1 class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-white leading-tight drop-shadow-[0_2px_12px_rgba(56,189,248,0.35)]">
+            북항 친수공원 <span class="text-sky-400">스마트 가이드</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            넓은 바다 정원 속 편의시설과 산책 코스를 한눈에!
+          </p>
+        </div>
+
+        <!-- 현재 공원 상태 뱃지 -->
+        <div class="glass-panel rounded-2xl px-3 py-2 text-right shrink-0">
+          <div class="flex items-center justify-end gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-bold text-emerald-300">개방 운영중</span>
+          </div>
+          <p class="text-[11px] text-sky-200/80 mt-0.5">05:00 ~ 24:00</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="relative z-10 flex-1 px-4 space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: 인터랙티브 지도 & 편의시설 필터 -->
+      <!-- ========================================================= -->
+      <section id="view-map" class="tab-fade space-y-3.5">
+        
+        <!-- 카테고리 필터 버튼 (모바일 터치 최적화 큰 버튼 그리드) -->
+        <div class="glass-panel rounded-3xl p-3">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-semibold text-sky-200 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+              찾으시는 시설을 터치하세요
+            </span>
+            <span id="filter-count-badge" class="text-xs text-sky-300 font-bold">전체 12곳</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setCategoryFilter('all')" data-filter="all" class="filter-btn btn-aqua-active min-h-[48px] rounded-2xl px-2 py-2.5 text-sm flex items-center justify-center gap-1.5 transition-all">
+              <span>🌊</span><span>전체보기</span>
+            </button>
+            <button onclick="setCategoryFilter('toilet')" data-filter="toilet" class="filter-btn btn-aqua-idle min-h-[48px] rounded-2xl px-2 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+              <span>🚻</span><span>화장실</span>
+            </button>
+            <button onclick="setCategoryFilter('parking')" data-filter="parking" class="filter-btn btn-aqua-idle min-h-[48px] rounded-2xl px-2 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+              <span>🅿️</span><span>주차장</span>
+            </button>
+            <button onclick="setCategoryFilter('photo')" data-filter="photo" class="filter-btn btn-aqua-idle min-h-[48px] rounded-2xl px-2 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+              <span>📸</span><span>포토존</span>
+            </button>
+            <button onclick="setCategoryFilter('fountain')" data-filter="fountain" class="filter-btn btn-aqua-idle min-h-[48px] rounded-2xl px-2 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 transition-all col-span-2">
+              <span>⛲</span><span>분수쇼 · 수경시설</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 활성화된 코스 안내 배너 (코스 보기 연동 시 노출) -->
+        <div id="active-course-banner" class="hidden glass-panel border-amber-400/50 bg-amber-950/30 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🧭</span>
+            <div>
+              <p id="active-course-title" class="text-xs font-bold text-amber-300">추천 코스 경로 표시 중</p>
+              <p class="text-[11px] text-slate-300">지도 위 번호 순서대로 산책해 보세요</p>
+            </div>
+          </div>
+          <button onclick="clearCourseRoute()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white shrink-0">
+            경로 닫기 ✕
+          </button>
+        </div>
+
+        <!-- 인터랙티브 벡터 SVG 지도 카드 -->
+        <div class="layered-box">
+          <div class="relative z-10 glass-panel rounded-3xl overflow-hidden border border-sky-400/40">
+            
+            <!-- 지도 상단 툴바 (구역 안내 & 줌 컨트롤) -->
+            <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-950/60 border-b border-sky-400/20">
+              <div class="flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                <span class="text-xs font-bold text-sky-100">북항 친수공원 안내도</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="zoomMap(0.2)" aria-label="지도 확대" class="w-9 h-9 rounded-xl bg-sky-900/60 border border-sky-400/30 text-white font-bold text-base flex items-center justify-center active:scale-95">+</button>
+                <button onclick="zoomMap(-0.2)" aria-label="지도 축소" class="w-9 h-9 rounded-xl bg-sky-900/60 border border-sky-400/30 text-white font-bold text-base flex items-center justify-center active:scale-95">−</button>
+                <button onclick="resetMapZoom()" class="h-9 px-2.5 rounded-xl bg-sky-900/60 border border-sky-400/30 text-xs font-semibold text-sky-200 flex items-center justify-center active:scale-95">초기화</button>
+              </div>
+            </div>
+
+            <!-- SVG 인터랙티브 지도 뷰포트 -->
+            <div id="map-viewport" class="relative w-full h-[350px] sm:h-[390px] bg-[#031026] overflow-hidden touch-pan-x touch-pan-y select-none">
+              <svg id="park-svg" viewBox="0 0 600 460" class="w-full h-full transition-transform duration-300 ease-out origin-center">
+                <defs>
+                  <!-- 바다 배경 그라데이션 -->
+                  <linearGradient id="seaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#041838" />
+                    <stop offset="50%" stop-color="#072756" />
+                    <stop offset="100%" stop-color="#03122B" />
+                  </linearGradient>
+                  <!-- 공원 녹지 그라데이션 -->
+                  <linearGradient id="parkLandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#0C356A" />
+                    <stop offset="100%" stop-color="#08244B" />
+                  </linearGradient>
+                  <!-- 경관수로 물길 그라데이션 -->
+                  <linearGradient id="canalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0284C7" stop-opacity="0.65" />
+                    <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.85" />
+                    <stop offset="100%" stop-color="#0284C7" stop-opacity="0.65" />
+                  </linearGradient>
+                  <!-- 아쿠아 발광 필터 -->
+                  <filter id="aquaGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+
+                <!-- 1. 외해(부산항 바다) 영역 -->
+                <rect width="600" height="460" fill="url(#seaGrad)" />
+                
+                <!-- 바다 물결 장식 라인 -->
+                <g stroke="#38BDF8" stroke-opacity="0.14" stroke-width="1.5" fill="none">
+                  <path d="M 410 70 Q 440 62, 470 70 T 530 70" />
+                  <path d="M 430 145 Q 465 137, 500 145 T 570 145" />
+                  <path d="M 400 260 Q 435 252, 470 260 T 540 260" />
+                  <path d="M 350 385 Q 390 377, 430 385 T 510 385" />
+                </g>
+
+                <!-- 2. 도심 측 연결부 (부산역 / 충장대로 방향) -->
+                <path d="M 0 0 L 135 0 L 115 460 L 0 460 Z" fill="#051329" />
+                <line x1="125" y1="0" x2="108" y2="460" stroke="#1E3A8A" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="52" y="130" fill="#94A3B8" font-size="12" font-weight="700" text-anchor="middle">🚄 부산역 방면</text>
+                <text x="52" y="148" fill="#64748B" font-size="10" text-anchor="middle">(공중 보행데크)</text>
+                
+                <!-- 공중 보행데크 연결 브릿지 -->
+                <rect x="85" y="158" width="95" height="16" rx="8" fill="#0EA5E9" fill-opacity="0.35" stroke="#7DD3FC" stroke-width="1.5" />
+                <text x="132" y="169" fill="#E0F2FE" font-size="9" font-weight="700" text-anchor="middle">보행데크 연결통로</text>
+
+                <!-- 3. 북항 친수공원 메인 부지 (지형 폴리곤) -->
+                <path d="M 135 25 
+                         L 340 25 
+                         Q 375 25, 385 60 
+                         L 415 165 
+                         Q 425 200, 395 230 
+                         L 365 320 
+                         Q 350 365, 310 385 
+                         L 195 425 
+                         Q 140 435, 118 395 
+                         L 128 160 Z" 
+                      fill="url(#parkLandGrad)" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.55" />
+
+                <!-- 4. 공원 내부 구역(Zone) 구분 및 라벨 -->
+                <!-- Zone A: 야생화단지 (북측) -->
+                <path d="M 150 40 L 335 40 L 355 115 L 145 115 Z" fill="#10B981" fill-opacity="0.12" stroke="#34D399" stroke-opacity="0.35" stroke-dasharray="4 3" rx="12" />
+                <text x="248" y="65" fill="#6EE7B7" font-size="12" font-weight="800" text-anchor="middle">🌿 야생화단지</text>
+                <text x="248" y="80" fill="#A7F3D0" font-size="9" opacity="0.8" text-anchor="middle">사계절 꽃밭 · 산책로</text>
+
+                <!-- Zone B: 문화공원 1호 · 랜드마크 지구 (중앙) -->
+                <rect x="155" y="135" width="215" height="105" rx="18" fill="#38BDF8" fill-opacity="0.08" stroke="#7DD3FC" stroke-opacity="0.3" />
+                <text x="262" y="158" fill="#7DD3FC" font-size="12" font-weight="800" text-anchor="middle">🏛️ 문화공원 1호 · 잔디광장</text>
+
+                <!-- 경관수로 (공원을 가로지르는 S자 물길) -->
+                <path d="M 140 255 Q 240 245, 295 270 T 385 265" fill="none" stroke="url(#canalGrad)" stroke-width="18" stroke-linecap="round" />
+                <path d="M 140 255 Q 240 245, 295 270 T 385 265" fill="none" stroke="#BAE6FD" stroke-width="1.5" stroke-dasharray="8 6" />
+                <text x="255" y="259" fill="#FFFFFF" font-size="10" font-weight="800" text-anchor="middle">💧 1.3km 경관수로</text>
+
+                <!-- Zone C: 마리나 · 해안 조망 지구 (남측) -->
+                <path d="M 140 290 L 345 290 L 300 375 L 185 405 L 135 375 Z" fill="#818CF8" fill-opacity="0.1" stroke="#A5B4FC" stroke-opacity="0.3" stroke-dasharray="4 3" />
+                <text x="235" y="325" fill="#C7D2FE" font-size="12" font-weight="800" text-anchor="middle">⛵ 마리나 · 해안 산책지구</text>
+
+                <!-- 5. 북항대교 (우측 하단 상징 구조물) -->
+                <g transform="translate(350, 325)">
+                  <!-- 교량 상판 -->
+                  <path d="M -30 95 Q 95 45, 230 15" fill="none" stroke="#38BDF8" stroke-width="4" filter="url(#aquaGlow)" />
+                  <path d="M -30 95 Q 95 45, 230 15" fill="none" stroke="#FFFFFF" stroke-width="1.5" />
+                  <!-- 주탑 (다이아몬드형) -->
+                  <polygon points="105,5 92,48 105,85 118,48" fill="none" stroke="#7DD3FC" stroke-width="2" />
+                  <!-- 케이블 -->
+                  <line x1="105" y1="15" x2="45" y2="66" stroke="#7DD3FC" stroke-width="1" opacity="0.7" />
+                  <line x1="105" y1="15" x2="72" y2="56" stroke="#7DD3FC" stroke-width="1" opacity="0.7" />
+                  <line x1="105" y1="15" x2="140" y2="36" stroke="#7DD3FC" stroke-width="1" opacity="0.7" />
+                  <line x1="105" y1="15" x2="170" y2="28" stroke="#7DD3FC" stroke-width="1" opacity="0.7" />
+                  <text x="125" y="92" fill="#7DD3FC" font-size="12" font-weight="800" text-anchor="middle" filter="url(#aquaGlow)">🌉 부산 북항대교</text>
+                  <text x="125" y="106" fill="#BAE6FD" font-size="9" text-anchor="middle">야간 경관조명 명소</text>
+                </g>
+
+                <!-- 6. 추천 코스 경로 라인 레이어 (JS에서 동적 렌더링) -->
+                <g id="course-route-layer"></g>
+
+                <!-- 7. 편의시설 핀 마커 레이어 (JS에서 동적 렌더링) -->
+                <g id="map-pins-layer"></g>
+              </svg>
+
+              <!-- 지도 하단 범례 오버레이 -->
+              <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+                <span class="px-2.5 py-1 rounded-full bg-slate-950/80 border border-sky-400/30 text-[11px] text-sky-200 backdrop-blur-md">
+                  💡 핀을 터치하면 상세 위치가 열립니다
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-950/80 border border-sky-400/30 text-[11px] text-slate-300 backdrop-blur-md">
+                  N ↑
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 선택된 구역/필터 시설 빠른 리스트 (지도 아래에서 바로 터치 가능) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span>📍</span> <span id="list-section-title">전체 편의시설 목록</span>
+            </h2>
+            <span class="text-[11px] text-slate-400">터치하여 지도 위치 확인</span>
+          </div>
+          
+          <div id="facility-quick-list" class="grid grid-cols-1 gap-2.5">
+            <!-- JS에서 카드 렌더링 -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: 테마별 추천 산책 코스 -->
+      <!-- ========================================================= -->
+      <section id="view-courses" class="hidden tab-fade space-y-4">
+        <div class="glass-panel rounded-3xl p-4">
+          <span class="text-[11px] font-bold tracking-wider text-sky-400 uppercase">CURATED WALKING COURSES</span>
+          <h2 class="text-xl font-extrabold text-white mt-0.5">누구와 함께 오셨나요?</h2>
+          <p class="text-xs text-slate-300 mt-1">방문 목적에 딱 맞는 동선과 포토 스팟을 안내해 드립니다.</p>
+
+          <!-- 테마 선택 큰 버튼 3종 -->
+          <div class="grid grid-cols-3 gap-2 mt-3.5">
+            <button onclick="selectCourseTheme('date')" data-course-btn="date" class="course-theme-btn btn-aqua-active min-h-[64px] rounded-2xl p-2 flex flex-col items-center justify-center gap-1 transition-all">
+              <span class="text-xl">💑</span>
+              <span class="text-xs sm:text-sm font-bold">데이트 코스</span>
+            </button>
+            <button onclick="selectCourseTheme('family')" data-course-btn="family" class="course-theme-btn btn-aqua-idle min-h-[64px] rounded-2xl p-2 flex flex-col items-center justify-center gap-1 transition-all">
+              <span class="text-xl">👨‍👩‍👧‍👦</span>
+              <span class="text-xs sm:text-sm font-bold">가족 나들이</span>
+            </button>
+            <button onclick="selectCourseTheme('night')" data-course-btn="night" class="course-theme-btn btn-aqua-idle min-h-[64px] rounded-2xl p-2 flex flex-col items-center justify-center gap-1 transition-all">
+              <span class="text-xl">🌃</span>
+              <span class="text-xs sm:text-sm font-bold">야경 산책</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 선택된 테마 상세 코스 카드 -->
+        <div id="course-detail-container" class="space-y-3">
+          <!-- JS에서 동적으로 렌더링 -->
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: 운영·행사 및 이용 안내 -->
+      <!-- ========================================================= -->
+      <section id="view-info" class="hidden tab-fade space-y-3.5">
+        
+        <!-- 음악분수쇼 & 경관조명 시간표 (하이라이트 카드) -->
+        <div class="layered-box">
+          <div class="relative z-10 glass-panel rounded-3xl p-4 border-sky-400/40">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-9 h-9 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-lg">⛲</span>
+                <div>
+                  <h3 class="text-base font-extrabold text-white">음악분수쇼 · 야간 경관조명</h3>
+                  <p class="text-xs text-sky-300">문화공원 1호 수경시설 & 경관수로 일대</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-sky-400/20 text-sky-300 text-[11px] font-bold">무료 관람</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-slate-950/55 rounded-2xl p-3 border border-sky-500/20">
+                <p class="text-sky-300 font-bold mb-1">주간 분수 가동</p>
+                <p class="text-white font-semibold text-sm">13:00 · 15:00 · 17:00</p>
+                <p class="text-slate-400 text-[11px] mt-1">회당 약 20분 연출</p>
+              </div>
+              <div class="bg-slate-950/55 rounded-2xl p-3 border border-sky-500/20">
+                <p class="text-amber-300 font-bold mb-1">야간 음악분수쇼</p>
+                <p class="text-white font-semibold text-sm">20:00 · 21:00</p>
+                <p class="text-slate-400 text-[11px] mt-1">조명·음악 워터스크린</p>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2.5">※ 강풍·우천 등 기상 악화 및 시설 점검(매주 월요일 오전) 시 탄력적으로 운영됩니다.</p>
+          </div>
+        </div>
+
+        <!-- 계절별 행사 & 축제 소식 -->
+        <div class="glass-panel rounded-3xl p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">✨</span>
+            <h3 class="text-base font-extrabold text-white">주요 행사 및 볼거리 안내</h3>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="bg-slate-950/50 rounded-2xl p-3.5 border border-white/10 flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold shrink-0">상시</span>
+              <div>
+                <h4 class="text-sm font-bold text-white">야생화단지 계절 꽃 정원 산책</h4>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">유채꽃, 코스모스, 억새 등 계절마다 달라지는 대규모 해안 꽃단지와 바다 뷰 산책로가 조성되어 있습니다.</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/50 rounded-2xl p-3.5 border border-white/10 flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-bold shrink-0">주말</span>
+              <div>
+                <h4 class="text-sm font-bold text-white">북항 수변 버스킹 & 야간 빛 산책</h4>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">금·토요일 저녁 문화공원 1호 광장 주변에서 어쿠스틱 버스킹과 경관수로 빛 터널 야간 개장이 진행됩니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 주차장 및 교통 접근 안내 -->
+        <div class="glass-panel rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🅿️</span>
+              <h3 class="text-base font-extrabold text-white">주차장 및 찾아오시는 길</h3>
+            </div>
+            <button onclick="jumpToParkingMap()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-xs font-bold text-sky-300 active:scale-95">
+              지도에서 보기 →
+            </button>
+          </div>
+
+          <div class="bg-slate-950/50 rounded-2xl p-3.5 border border-white/10 space-y-2 text-xs">
+            <div class="flex justify-between py-1 border-b border-white/10">
+              <span class="text-slate-400">주차 구역</span>
+              <span class="text-white font-semibold">제1주차장(북측) · 제2주차장(중앙) · 지하주차장</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-white/10">
+              <span class="text-slate-400">주차 요금</span>
+              <span class="text-sky-300 font-bold">10분당 300원 (1일 최대 8,000원)</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">대중교통</span>
+              <span class="text-white font-semibold">부산역(1호선/KTX) 9·10번 출구 보행데크 도보 8분</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 방문객 이용 수칙 & 긴급 연락처 -->
+        <div class="glass-panel rounded-3xl p-4 space-y-3">
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>🛡️</span> 쾌적한 공원 이용 수칙 & 안내센터
+          </h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 pl-1">
+            <li>• 공원 전역 금연 및 취사·야영 행위는 금지되어 있습니다.</li>
+            <li>• 반려동물 동반 시 반드시 목줄 착용 및 배변봉투를 지참해 주세요.</li>
+            <li>• 자전거·전동킥보드는 지정된 외곽 자전거 도로만 이용 가능합니다.</li>
+          </ul>
+
+          <div class="pt-1 grid grid-cols-2 gap-2.5">
+            <a href="tel:051-400-1200" class="min-h-[48px] rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center gap-2 text-xs font-bold text-sky-200 active:scale-95">
+              <span>📞</span> 공원 관리사무소
+            </a>
+            <a href="tel:119" class="min-h-[48px] rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center gap-2 text-xs font-bold text-rose-200 active:scale-95">
+              <span>🚨</span> 긴급 안전신고 119
+            </a>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 시설 상세 정보 바텀 시트 (지도 핀 또는 리스트 터치 시 슬라이드 업) -->
+    <!-- ========================================================= -->
+    <div id="facility-bottom-sheet" class="fixed inset-x-0 bottom-[76px] z-40 flex justify-center pointer-events-none transition-all duration-300 translate-y-full opacity-0">
+      <div class="w-full max-w-[520px] px-3 pointer-events-auto">
+        <div class="glass-card-strong rounded-3xl p-4 sm:p-5 relative">
+          <!-- 상단 핸들 & 닫기 버튼 -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div id="sheet-icon" class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl shrink-0">
+                🚻
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="sheet-zone-badge" class="px-2 py-0.5 rounded-md bg-sky-400/20 text-sky-300 text-[11px] font-bold">야생화단지 구역</span>
+                  <span id="sheet-status-badge" class="text-[11px] text-emerald-400 font-semibold">● 정상 운영</span>
+                </div>
+                <h3 id="sheet-title" class="text-lg font-extrabold text-white mt-0.5">야생화단지 북측 화장실</h3>
+              </div>
+            </div>
+            <button onclick="closeBottomSheet()" aria-label="상세창 닫기" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-bold shrink-0">
+              ✕
+            </button>
+          </div>
+
+          <p id="sheet-desc" class="text-xs sm:text-sm text-slate-200 mt-3 leading-relaxed">
+            야생화단지 산책로 초입에 위치한 쾌적한 개방형 화장실입니다. 장애인 화장실 및 유아 기저귀 교환대가 완비되어 있습니다.
+          </p>
+
+          <!-- 도보 이동 팁 박스 -->
+          <div class="mt-3 bg-slate-950/65 rounded-2xl p-3 border border-sky-400/20 flex items-center gap-2.5">
+            <span class="text-base">👟</span>
+            <p id="sheet-tip" class="text-xs text-sky-200 font-medium">부산역 연결 보행데크에서 북측 방향으로 도보 약 4분 거리</p>
+          </div>
+
+          <!-- 큰 액션 버튼 -->
+          <div class="mt-3.5 grid grid-cols-2 gap-2">
+            <button onclick="focusSelectedPinOnMap()" class="min-h-[48px] rounded-2xl btn-aqua-active text-sm font-bold flex items-center justify-center gap-1.5">
+              <span>🎯</span> 지도 중앙에 맞추기
+            </button>
+            <button onclick="closeBottomSheet()" class="min-h-[48px] rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-semibold text-white">
+              확인 완료
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 하단 고정 내비게이션 바 (모바일 엄지손가락 최적화 큰 탭 버튼) -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 inset-x-0 z-50 flex justify-center">
+      <div class="w-full max-w-[520px] bg-[#030C1D]/95 backdrop-blur-xl border-t border-sky-400/30 px-3 py-2 grid grid-cols-3 gap-2 shadow-[0_-10px_25px_rgba(0,0,0,0.7)]">
+        <button onclick="switchMainTab('map')" data-nav="map" class="nav-tab-btn btn-aqua-active min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all">
+          <span class="text-lg leading-none">🗺️</span>
+          <span class="text-xs font-bold">스마트 지도</span>
+        </button>
+        <button onclick="switchMainTab('courses')" data-nav="courses" class="nav-tab-btn btn-aqua-idle min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all">
+          <span class="text-lg leading-none">🧭</span>
+          <span class="text-xs font-semibold">추천 코스</span>
+        </button>
+        <button onclick="switchMainTab('info')" data-nav="info" class="nav-tab-btn btn-aqua-idle min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all">
+          <span class="text-lg leading-none">ℹ️</span>
+          <span class="text-xs font-semibold">운영·행사</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 애플리케이션 데이터 및 인터랙션 로직 -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. 북항 친수공원 편의시설 및 주요 스팟 데이터베이스
+    const FACILITIES = [
+      {
+        id: 't1',
+        category: 'toilet',
+        icon: '🚻',
+        color: '#34D399',
+        title: '야생화단지 북측 화장실',
+        zone: '야생화단지 구역',
+        x: 175,
+        y: 82,
+        status: '24시간 개방',
+        desc: '야생화단지 산책로 북쪽 입구에 위치한 친환경 화장실입니다. 장애인 화장실, 수유실, 기저귀 교환대가 깔끔하게 관리되고 있습니다.',
+        tip: '제1주차장 및 야생화단지 꽃밭에서 도보 2분 이내 거리입니다.'
+      },
+      {
+        id: 't2',
+        category: 'toilet',
+        icon: '🚻',
+        color: '#34D399',
+        title: '문화공원 1호 중앙 화장실',
+        zone: '문화공원 1호 광장',
+        x: 205,
+        y: 195,
+        status: '정상 운영',
+        desc: '공원 중심부 잔디광장과 보행데크 합류 지점에 위치해 가장 접근성이 좋은 대형 공중화장실입니다.',
+        tip: '부산역 공중 보행데크를 건너오면 바로 우측에 위치합니다.'
+      },
+      {
+        id: 't3',
+        category: 'toilet',
+        icon: '🚻',
+        color: '#34D399',
+        title: '마리나 해안산책로 남측 화장실',
+        zone: '마리나 · 해안 지구',
+        x: 195,
+        y: 358,
+        status: '정상 운영',
+        desc: '남측 해안 데크와 제2주차장 이용객을 위한 편의시설로, 파우더룸과 세족 시설(간이)이 인접해 있습니다.',
+        tip: '북항대교 야경 포토존 산책 전후로 이용하기 편리합니다.'
+      },
+      {
+        id: 'p1',
+        category: 'parking',
+        icon: '🅿️',
+        color: '#60A5FA',
+        title: '북항 친수공원 제1주차장 (북측)',
+        zone: '야생화단지 인접',
+        x: 145,
+        y: 55,
+        status: '여유 (142면)',
+        desc: '야생화단지와 가장 가까운 지상 주차장입니다. 가족 단위 피크닉 짐을 내리기에 최적의 위치입니다.',
+        tip: '10분당 300원 / 경차·친환경차 50% 감면 자동 적용'
+      },
+      {
+        id: 'p2',
+        category: 'parking',
+        icon: '🅿️',
+        color: '#60A5FA',
+        title: '문화공원 지하주차장 (중앙)',
+        zone: '문화공원 1호 하부',
+        x: 162,
+        y: 222,
+        status: '보통 (280면)',
+        desc: '비나 햇빛을 피할 수 있는 실내 지하주차장으로, 엘리베이터를 타고 잔디광장과 음악분수 광장으로 바로 연결됩니다.',
+        tip: '음악분수쇼 관람 및 유모차 동반 방문객에게 가장 추천합니다.'
+      },
+      {
+        id: 'p3',
+        category: 'parking',
+        icon: '🅿️',
+        color: '#60A5FA',
+        title: '마리나 지구 제2주차장 (남측)',
+        zone: '마리나 · 남측 구역',
+        x: 158,
+        y: 382,
+        status: '여유 (115면)',
+        desc: '남측 해안 데크 및 북항대교 조망 산책로와 바로 연결되는 주차 구역입니다.',
+        tip: '야간 드라이브 후 북항대교 야경 산책 시 가장 가깝습니다.'
+      },
+      {
+        id: 'ph1',
+        category: 'photo',
+        icon: '📸',
+        color: '#F472B6',
+        title: '해안 파노라마 전망 데크',
+        zone: '야생화단지 해안변',
+        x: 345,
+        y: 88,
+        status: '인기 포토스팟',
+        desc: '탁 트인 부산항 바다와 오륙도 방향 수평선, 그리고 계절 야생화를 한 프레임에 담을 수 있는 대표 포토존입니다.',
+        tip: '오후 4시~5시 사이 따스한 윤슬과 함께 인생사진을 남겨보세요.'
+      },
+      {
+        id: 'ph2',
+        category: 'photo',
+        icon: '📸',
+        color: '#F472B6',
+        title: '경관수로 아치 브릿지',
+        zone: '경관수로 중앙',
+        x: 278,
+        y: 268,
+        status: '야간 조명 명소',
+        desc: '1.3km 길이의 경관수로 위를 가로지르는 곡선형 디자인 교량으로, 물 위에 비치는 반영(Reflection) 사진이 아름답습니다.',
+        tip: '일몰 직후 매직아워 시간대에 수로 조명이 켜지면 환상적입니다.'
+      },
+      {
+        id: 'ph3',
+        category: 'photo',
+        icon: '📸',
+        color: '#F472B6',
+        title: '북항대교 다이아몬드 뷰포인트',
+        zone: '남측 해안 끝자락',
+        x: 312,
+        y: 352,
+        status: '야경 1순위',
+        desc: '웅장한 북항대교의 주탑과 시시각각 변하는 무지개빛 경관조명을 정면으로 마주하는 최고의 야경 명소입니다.',
+        tip: '삼각대 없이도 난간 거치대를 활용해 선명한 야경 촬영이 가능합니다.'
+      },
+      {
+        id: 'f1',
+        category: 'fountain',
+        icon: '⛲',
+        color: '#38BDF8',
+        title: '북항 워터스크린 음악분수광장',
+        zone: '문화공원 1호 동측',
+        x: 338,
+        y: 185,
+        status: '20:00 / 21:00 쇼',
+        desc: '최대 30m 높이로 솟구치는 물줄기와 화려한 레이저, 음악이 어우러지는 북항 친수공원의 하이라이트 수경시설입니다.',
+        tip: '바람 방향에 따라 물보라가 튈 수 있으니 계단형 관람석을 추천합니다.'
+      },
+      {
+        id: 'f2',
+        category: 'fountain',
+        icon: '⛲',
+        color: '#38BDF8',
+        title: '경관수로 친수 스텝 & 바닥분수',
+        zone: '경관수로 서측 초입',
+        x: 188,
+        y: 256,
+        status: '주간 가동중',
+        desc: '물가 가까이 내려앉아 발을 식히거나 물소리를 들으며 휴식할 수 있는 계단형 수변 쉼터와 바닥분수입니다.',
+        tip: '아이들과 함께 시원한 물줄기를 구경하며 쉬어가기 좋습니다.'
+      },
+      {
+        id: 'f3',
+        category: 'fountain',
+        icon: '⛲',
+        color: '#38BDF8',
+        title: '마리나 선셋 수변 테라스',
+        zone: '마리나 수변 지구',
+        x: 270,
+        y: 315,
+        status: '상시 개방',
+        desc: '잔잔한 수면 위로 정박한 요트 풍경과 붉게 물드는 노을을 감상할 수 있는 나무 데크 수변 휴게 공간입니다.',
+        tip: '커피 한 잔과 함께 여유로운 해안 산책을 즐겨보세요.'
+      }
+    ];
+
+    // 2. 테마별 추천 코스 데이터
+    const COURSES = {
+      date: {
+        badge: 'ROMANTIC SUNSET & NIGHT',
+        title: '노을빛 경관수로 & 북항대교 데이트 코스',
+        duration: '약 1시간 20분',
+        distance: '2.1km (평탄한 데크길)',
+        bestTime: '오후 5:30 출발 추천',
+        summary: '부산역 보행데크에서 시작해 붉은 노을이 물드는 경관수로 아치 브릿지를 건너고, 북항대교 야경과 음악분수로 마무리하는 로맨틱 코스입니다.',
+        steps: [
+          { pinId: 'ph2', step: 'STEP 1', name: '경관수로 아치 브릿지', desc: '잔잔한 수로 위로 붉은 노을이 반사되는 첫 번째 감성 포토 스팟에서 커플 사진을 남겨보세요.' },
+          { pinId: 'f3', step: 'STEP 2', name: '마리나 선셋 수변 테라스', desc: '바닷바람을 맞으며 요트 정박지와 바다 수평선을 따라 나란히 걷는 여유로운 산책 구간입니다.' },
+          { pinId: 'ph3', step: 'STEP 3', name: '북항대교 다이아몬드 뷰포인트', desc: '어둠이 내리면 화려하게 점등되는 북항대교의 오색 조명을 배경으로 로맨틱한 야경을 감상합니다.' },
+          { pinId: 'f1', step: 'STEP 4', name: '워터스크린 음악분수광장', desc: '오후 8시 또는 9시에 펼쳐지는 환상적인 음악분수쇼를 관람하며 데이트를 완벽하게 마무리하세요.' }
+        ]
+      },
+      family: {
+        badge: 'FAMILY PICNIC & NATURE',
+        title: '유모차도 편안한 가족 나들이 피크닉 코스',
+        duration: '약 1시간 40분',
+        distance: '1.8km (무장애 완만 코스)',
+        bestTime: '오전 10:30 또는 오후 3:00',
+        summary: '주차장과 화장실 동선이 가장 짧고, 넓은 잔디광장과 계절 꽃밭을 아이들과 안전하게 즐길 수 있는 가족 맞춤형 동선입니다.',
+        steps: [
+          { pinId: 'p1', step: 'STEP 1', name: '북항 제1주차장 & 북측 화장실', desc: '야생화단지와 가장 가까운 주차장에 주차 후, 수유실·기저귀 교환대가 있는 북측 화장실을 먼저 이용합니다.' },
+          { pinId: 'ph1', step: 'STEP 2', name: '야생화단지 & 해안 전망 데크', desc: '계절마다 피어나는 다채로운 야생화와 넓은 바다를 배경으로 온 가족 단체 사진을 촬영해 보세요.' },
+          { pinId: 't2', step: 'STEP 3', name: '문화공원 1호 잔디광장', desc: '아이들이 마음껏 뛰어놀 수 있는 탁 트인 잔디광장에서 돗자리를 펴고 간식과 휴식을 즐깁니다.' },
+          { pinId: 'f2', step: 'STEP 4', name: '경관수로 바닥분수 & 수변 쉼터', desc: '시원하게 뿜어져 나오는 바닥분수 주변 계단 쉼터에서 물소리를 들으며 즐겁게 산책을 마칩니다.' }
+        ]
+      },
+      night: {
+        badge: 'ILLUMINATION & WATER SHOW',
+        title: '바다빛 야경 & 음악분수 하이라이트 산책',
+        duration: '약 1시간',
+        distance: '1.6km (야간 조명 특화)',
+        bestTime: '오후 7:30 출발 추천',
+        summary: '시원한 밤바다 바람과 함께 북항의 핵심 야간 조명 포인트만 쏙쏙 골라 걷는 알찬 밤산책 코스입니다.',
+        steps: [
+          { pinId: 'p2', step: 'STEP 1', name: '문화공원 지하주차장 출발', desc: '공원 정중앙 지하주차장에서 엘리베이터로 올라오면 곧바로 빛으로 물든 중앙 광장이 펼쳐집니다.' },
+          { pinId: 'f1', step: 'STEP 2', name: '워터스크린 음악분수쇼 관람', desc: '밤하늘을 수놓는 30m 높이의 물줄기와 레이저 아트를 최전방 관람석에서 생생하게 감상합니다.' },
+          { pinId: 'ph2', step: 'STEP 3', name: '경관수로 야간 빛길 산책', desc: '은은한 블루·아쿠아 조명이 켜진 수변 산책로를 따라 물결에 일렁이는 야경을 감상하며 남쪽으로 이동합니다.' },
+          { pinId: 'ph3', step: 'STEP 4', name: '북항대교 야경 파노라마', desc: '부산항 밤바다의 상징인 북항대교의 웅장한 야경을 감상하고 제2주차장 또는 보행데크로 복귀합니다.' }
+        ]
+      }
+    };
+
+    // 상태 관리 변수
+    let currentFilter = 'all';
+    let selectedFacilityId = null;
+    let activeCourseKey = null;
+    let mapScale = 1;
+
+    // 초기화 실행
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMapPins();
+      renderQuickList();
+      selectCourseTheme('date');
+    });
+
+    // ---------------------------------------------------------
+    // 1. 지도 핀 렌더링 및 필터링
+    // ---------------------------------------------------------
+    function setCategoryFilter(category) {
+      currentFilter = category;
+      closeBottomSheet();
+
+      // 버튼 스타일 업데이트
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === category) {
+          btn.classList.remove('btn-aqua-idle');
+          btn.classList.add('btn-aqua-active');
+        } else {
+          btn.classList.remove('btn-aqua-active');
+          btn.classList.add('btn-aqua-idle');
+        }
+      });
+
+      const filtered = getFilteredFacilities();
+      const labelMap = {
+        all: '전체 편의시설 목록',
+        toilet: '화장실 위치 안내',
+        parking: '주차장 위치 및 요금 안내',
+        photo: '추천 포토존 명소',
+        fountain: '분수쇼 · 수경시설 안내'
+      };
+
+      document.getElementById('filter-count-badge').textContent = `${filtered.length}곳 표시중`;
+      document.getElementById('list-section-title').textContent = labelMap[category];
+
+      renderMapPins();
+      renderQuickList();
+    }
+
+    function getFilteredFacilities() {
+      if (currentFilter === 'all') return FACILITIES;
+      return FACILITIES.filter(item => item.category === currentFilter);
+    }
+
+    function renderMapPins() {
+      const pinsLayer = document.getElementById('map-pins-layer');
+      pinsLayer.innerHTML = '';
+
+      const filtered = getFilteredFacilities();
+
+      filtered.forEach(item => {
+        const isSelected = item.id === selectedFacilityId;
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${item.x}, ${item.y})`);
+        g.setAttribute('class', 'cursor-pointer');
+        g.onclick = (e) => {
+          e.stopPropagation();
+          openFacilityDetail(item.id);
+        };
+
+        // 펄스 링 (선택되었거나 필터링된 핀 강조)
+        const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        pulse.setAttribute('r', isSelected ? '22' : '16');
+        pulse.setAttribute('fill', item.color);
+        pulse.setAttribute('fill-opacity', isSelected ? '0.45' : '0.28');
+        pulse.setAttribute('class', 'pin-pulse');
+        g.appendChild(pulse);
+
+        // 외곽 핀 원형 배지
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', isSelected ? '19' : '15');
+        circle.setAttribute('fill', isSelected ? '#FFFFFF' : '#06152D');
+        circle.setAttribute('stroke', item.color);
+        circle.setAttribute('stroke-width', isSelected ? '3.5' : '2.5');
+        g.appendChild(circle);
+
+        // 이모지 아이콘
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('y', '5');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', isSelected ? '16' : '13');
+        text.textContent = item.icon;
+        g.appendChild(text);
+
+        // 선택된 핀 상단 라벨 말풍선
+        if (isSelected) {
+          const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          const labelWidth = item.title.length * 10 + 18;
+          labelBg.setAttribute('x', -labelWidth / 2);
+          labelBg.setAttribute('y', '-42');
+          labelBg.setAttribute('width', labelWidth);
+          labelBg.setAttribute('height', '20');
+          labelBg.setAttribute('rx', '10');
+          labelBg.setAttribute('fill', '#020917');
+          labelBg.setAttribute('stroke', '#38BDF8');
+          labelBg.setAttribute('stroke-width', '1.5');
+          g.appendChild(labelBg);
+
+          const labelTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          labelTxt.setAttribute('y', '-29');
+          labelTxt.setAttribute('text-anchor', 'middle');
+          labelTxt.setAttribute('fill', '#FFFFFF');
+          labelTxt.setAttribute('font-size', '10');
+          labelTxt.setAttribute('font-weight', '700');
+          labelTxt.textContent = item.title;
+          g.appendChild(labelTxt);
+        }
+
+        pinsLayer.appendChild(g);
+      });
+    }
+
+    function renderQuickList() {
+      const container = document.getElementById('facility-quick-list');
+      const filtered = getFilteredFacilities();
+
+      container.innerHTML = filtered.map(item => {
+        const isSelected = item.id === selectedFacilityId;
+        return `
+          <button onclick="openFacilityDetail('${item.id}')" 
+            class="w-full text-left glass-panel rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-all active:scale-[0.99] ${isSelected ? 'border-sky-400 bg-sky-900/40 ring-1 ring-sky-400' : 'hover:border-sky-400/50'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-slate-950/70 border border-sky-400/30 flex items-center justify-center text-xl shrink-0">
+                ${item.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-sky-300">${item.zone}</span>
+                  <span class="text-[10px] text-slate-400">• ${item.status}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-white truncate mt-0.5">${item.title}</h3>
+              </div>
+            </div>
+            <span class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 text-xs font-bold shrink-0">
+              위치보기
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 2. 시설 상세 바텀시트 제어 및 지도 줌
+    // ---------------------------------------------------------
+    function openFacilityDetail(id) {
+      const item = FACILITIES.find(f => f.id === id);
+      if (!item) return;
+
+      selectedFacilityId = id;
+      renderMapPins();
+      renderQuickList();
+
+      document.getElementById('sheet-icon').textContent = item.icon;
+      document.getElementById('sheet-zone-badge').textContent = item.zone;
+      document.getElementById('sheet-status-badge').textContent = `● ${item.status}`;
+      document.getElementById('sheet-title').textContent = item.title;
+      document.getElementById('sheet-desc').textContent = item.desc;
+      document.getElementById('sheet-tip').textContent = item.tip;
+
+      const sheet = document.getElementById('facility-bottom-sheet');
+      sheet.classList.remove('translate-y-full', 'opacity-0');
+      sheet.classList.add('translate-y-0', 'opacity-100');
+    }
+
+    function closeBottomSheet() {
+      const sheet = document.getElementById('facility-bottom-sheet');
+      sheet.classList.add('translate-y-full', 'opacity-0');
+      sheet.classList.remove('translate-y-0', 'opacity-100');
+    }
+
+    function focusSelectedPinOnMap() {
+      if (!selectedFacilityId) return;
+      const item = FACILITIES.find(f => f.id === selectedFacilityId);
+      if (!item) return;
+
+      // 지도를 1.35배 확대하고 해당 핀 중심으로 살짝 이동
+      mapScale = 1.35;
+      const offsetX = (300 - item.x) * 0.35;
+      const offsetY = (230 - item.y) * 0.35;
+      const svg = document.getElementById('park-svg');
+      svg.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${mapScale})`;
+
+      // 화면 상단 지도로 부드럽게 스크롤
+      document.getElementById('map-viewport').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      closeBottomSheet();
+    }
+
+    function zoomMap(delta) {
+      mapScale = Math.min(1.8, Math.max(0.9, mapScale + delta));
+      const svg = document.getElementById('park-svg');
+      svg.style.transform = `scale(${mapScale})`;
+    }
+
+    function resetMapZoom() {
+      mapScale = 1;
+      const svg = document.getElementById('park-svg');
+      svg.style.transform = `translate(0px, 0px) scale(1)`;
+    }
+
+    // ---------------------------------------------------------
+    // 3. 테마별 추천 코스 렌더링 및 지도 경로 연동
+    // ---------------------------------------------------------
+    function selectCourseTheme(themeKey) {
+      const course = COURSES[themeKey];
+      if (!course) return;
+
+      // 탭 버튼 스타일 갱신
+      document.querySelectorAll('.course-theme-btn').forEach(btn => {
+        if (btn.dataset.courseBtn === themeKey) {
+          btn.classList.remove('btn-aqua-idle');
+          btn.classList.add('btn-aqua-active');
+        } else {
+          btn.classList.remove('btn-aqua-active');
+          btn.classList.add('btn-aqua-idle');
+        }
+      });
+
+      const container = document.getElementById('course-detail-container');
+      container.innerHTML = `
+        <div class="layered-box">
+          <div class="relative z-10 glass-panel rounded-3xl p-4 sm:p-5 border-sky-400/40">
+            <span class="text-[11px] font-bold tracking-wider text-sky-400 uppercase font-display">${course.badge}</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1 leading-snug">${course.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${course.summary}</p>
+
+            <!-- 코스 핵심 요약 칩 -->
+            <div class="grid grid-cols-3 gap-2 mt-3.5">
+              <div class="bg-slate-950/60 rounded-2xl p-2.5 text-center border border-white/10">
+                <p class="text-[10px] text-slate-400">소요 시간</p>
+                <p class="text-xs font-bold text-sky-300 mt-0.5">${course.duration}</p>
+              </div>
+              <div class="bg-slate-950/60 rounded-2xl p-2.5 text-center border border-white/10">
+                <p class="text-[10px] text-slate-400">이동 거리</p>
+                <p class="text-xs font-bold text-white mt-0.5">${course.distance.split(' ')[0]}</p>
+              </div>
+              <div class="bg-slate-950/60 rounded-2xl p-2.5 text-center border border-white/10">
+                <p class="text-[10px] text-slate-400">추천 시간</p>
+                <p class="text-xs font-bold text-amber-300 mt-0.5">${course.bestTime.replace(' 추천', '')}</p>
+              </div>
+            </div>
+
+            <!-- 지도에서 코스 전체 경로 보기 CTA 버튼 -->
+            <button onclick="showCourseOnMap('${themeKey}')" class="mt-4 w-full min-h-[52px] rounded-2xl btn-aqua-active text-sm font-extrabold flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+              <span>🗺️</span>
+              <span>스마트 지도에서 이 코스 동선 보기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 단계별 스텝 가이드 -->
+        <div class="space-y-2.5">
+          ${course.steps.map((st, idx) => `
+            <div class="glass-panel rounded-2xl p-4 relative overflow-hidden">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-300 font-display font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                  ${idx + 1}
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-sky-400">${st.step}</span>
+                    <button onclick="jumpToSpotOnMap('${st.pinId}')" class="text-[11px] font-bold text-sky-200 underline underline-offset-2">
+                      핀 위치 확인 →
+                    </button>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-bold text-white mt-0.5">${st.name}</h4>
+                  <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${st.desc}</p>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function showCourseOnMap(themeKey) {
+      const course = COURSES[themeKey];
+      if (!course) return;
+
+      activeCourseKey = themeKey;
+      switchMainTab('map');
+      setCategoryFilter('all');
+      resetMapZoom();
+
+      // 상단 코스 활성 배너 표시
+      const banner = document.getElementById('active-course-banner');
+      document.getElementById('active-course-title').textContent = `[코스] ${course.title}`;
+      banner.classList.remove('hidden');
+
+      // SVG 지도 위에 경로 폴리라인 및 순서 번호 배지 그리기
+      const routeLayer = document.getElementById('course-route-layer');
+      routeLayer.innerHTML = '';
+
+      const coords = course.steps
+        .map(s => FACILITIES.find(f => f.id === s.pinId))
+        .filter(Boolean);
+
+      if (coords.length > 1) {
+        const pointsStr = coords.map(c => `${c.x},${c.y}`).join(' ');
+
+        // 발광 외곽선
+        const glowLine = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        glowLine.setAttribute('points', pointsStr);
+        glowLine.setAttribute('fill', 'none');
+        glowLine.setAttribute('stroke', '#FBBF24');
+        glowLine.setAttribute('stroke-width', '7');
+        glowLine.setAttribute('stroke-opacity', '0.35');
+        glowLine.setAttribute('stroke-linecap', 'round');
+        glowLine.setAttribute('stroke-linejoin', 'round');
+        routeLayer.appendChild(glowLine);
+
+        // 점선 경로선
+        const dashLine = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        dashLine.setAttribute('points', pointsStr);
+        dashLine.setAttribute('fill', 'none');
+        dashLine.setAttribute('stroke', '#FDE68A');
+        dashLine.setAttribute('stroke-width', '3');
+        dashLine.setAttribute('stroke-dasharray', '6 5');
+        dashLine.setAttribute('stroke-linecap', 'round');
+        dashLine.setAttribute('stroke-linejoin', 'round');
+        routeLayer.appendChild(dashLine);
+
+        // 각 정거장 순서 번호 뱃지
+        coords.forEach((c, idx) => {
+          const badgeG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          badgeG.setAttribute('transform', `translate(${c.x + 14}, ${c.y - 14})`);
+
+          const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          bg.setAttribute('r', '10');
+          bg.setAttribute('fill', '#F59E0B');
+          bg.setAttribute('stroke', '#020917');
+          bg.setAttribute('stroke-width', '2');
+          badgeG.appendChild(bg);
+
+          const num = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          num.setAttribute('y', '3.5');
+          num.setAttribute('text-anchor', 'middle');
+          num.setAttribute('fill', '#020917');
+          num.setAttribute('font-size', '11');
+          num.setAttribute('font-weight', '900');
+          num.textContent = idx + 1;
+          badgeG.appendChild(num);
+
+          routeLayer.appendChild(badgeG);
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearCourseRoute() {
+      activeCourseKey = null;
+      document.getElementById('course-route-layer').innerHTML = '';
+      document.getElementById('active-course-banner').classList.add('hidden');
+    }
+
+    function jumpToSpotOnMap(pinId) {
+      switchMainTab('map');
+      setCategoryFilter('all');
+      openFacilityDetail(pinId);
+      focusSelectedPinOnMap();
+    }
+
+    function jumpToParkingMap() {
+      switchMainTab('map');
+      setCategoryFilter('parking');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------------------------------------------------------
+    // 4. 하단 메인 탭 내비게이션 전환
+    // ---------------------------------------------------------
+    function switchMainTab(tabName) {
+      closeBottomSheet();
+
+      const views = ['map', 'courses', 'info'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (v === tabName) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        if (btn.dataset.nav === tabName) {
+          btn.classList.remove('btn-aqua-idle');
+          btn.classList.add('btn-aqua-active');
+        } else {
+          btn.classList.remove('btn-aqua-active');
+          btn.classList.add('btn-aqua-idle');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
